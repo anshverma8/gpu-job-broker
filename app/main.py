@@ -4,6 +4,7 @@ import os
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException, Query, Response
+from pydantic import BaseModel
 
 from .db import Database
 from .models import ClockAdvance, CostReport, JobCreate, JobOut, NodeOut
@@ -24,6 +25,25 @@ def parse_time(value: str) -> float:
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt.timestamp()
+
+
+class RagQuery(BaseModel):
+    query: str | None = None
+    log: str | None = None
+    top_k: int = 5
+
+
+_retriever = None
+
+
+def get_retriever():
+    """Lazy-load the RAG models so importing app.main stays cheap."""
+    global _retriever
+    if _retriever is None:
+        from .rag.retriever import FailureLogRetriever
+
+        _retriever = FailureLogRetriever()
+    return _retriever
 
 
 def create_app(db_path: str = "broker.sqlite3", seed: int = 42, idle_minutes: float = 5.0,
@@ -79,6 +99,19 @@ def create_app(db_path: str = "broker.sqlite3", seed: int = 42, idle_minutes: fl
     @app.post("/clock/advance")
     def advance_clock(body: ClockAdvance) -> dict:
         return {"clock": broker.advance(body.total_seconds)}
+
+    def run_rag(text: str | None, top_k: int) -> list[dict]:
+        if not text or not text.strip():
+            raise HTTPException(422, "provide 'query' or 'log'")
+        return get_retriever().search(text, top_k=max(1, min(top_k, 20)))
+
+    @app.post("/rag/query")
+    def rag_query_post(body: RagQuery) -> list[dict]:
+        return run_rag(body.query or body.log, body.top_k)
+
+    @app.get("/rag/query")
+    def rag_query_get(query: str | None = None, log: str | None = None, top_k: int = 5) -> list[dict]:
+        return run_rag(query or log, top_k)
 
     return app
 
