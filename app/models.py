@@ -22,6 +22,7 @@ class JobStatus(StrEnum):
     queued = "queued"
     running = "running"
     succeeded = "succeeded"
+    failed = "failed"
     cancelled = "cancelled"
 
 
@@ -41,6 +42,7 @@ class JobCreate(BaseModel):
     estimated_minutes: float = Field(gt=0)
     actual_minutes: float | None = Field(default=None, gt=0)
     interruptible: bool = False
+    expected_outcome: JobStatus = JobStatus.succeeded
     client_key: str | None = Field(default=None, min_length=1)
 
     @field_validator("gpus", mode="before")

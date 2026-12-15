@@ -38,11 +38,13 @@ class Broker:
         *,
         idle_minutes: float = 5.0,
         aging_minutes: float = 30.0,
+        fallback_on_reclaim: bool = False,
     ) -> None:
         self.db = db
         self.provider = provider
         self.idle_seconds = idle_minutes * 60.0
         self.aging_seconds = aging_minutes * 60.0
+        self.fallback_on_reclaim = fallback_on_reclaim
         # Conservative after restart: re-evaluate provisioning on the next retry boundary.
         self._retry_pending = True
 
@@ -70,9 +72,9 @@ class Broker:
                         continue
                 cur = self.db.execute(
                     "INSERT INTO jobs(client_key, team, gpus, priority, estimated_minutes, actual_minutes,"
-                    " interruptible, status, submitted_at) VALUES (?,?,?,?,?,?,?, 'queued', ?)",
+                    " interruptible, expected_outcome, status, submitted_at) VALUES (?,?,?,?,?,?,?,?, 'queued', ?)",
                     (p.client_key, p.team, p.gpus, p.priority.value, p.estimated_minutes,
-                     p.runtime_minutes, int(p.interruptible), now),
+                     p.runtime_minutes, int(p.interruptible), p.expected_outcome.value, now),
                 )
                 out.append(({"id": cur.lastrowid}, True))
             self._step(now)
@@ -107,7 +109,7 @@ class Broker:
                 raise JobNotFound(job_id)
             if job["status"] == "cancelled":
                 return job
-            if job["status"] == "succeeded":
+            if job["status"] in ("succeeded", "failed"):
                 raise JobNotCancellable(job_id)
             now = self.now
             if job["status"] == "running":
@@ -166,10 +168,11 @@ class Broker:
             end = self._job_end(job)
             if end > now:
                 continue
+            outcome = job.get("expected_outcome") or "succeeded"
             self.db.execute(
-                "UPDATE jobs SET status='succeeded', finished_at=? WHERE id=?", (end, job["id"])
+                "UPDATE jobs SET status=?, finished_at=? WHERE id=?", (outcome, end, job["id"])
             )
-            self._end_allocation(job["id"], end, "finished")
+            self._end_allocation(job["id"], end, outcome)
             self.db.execute(
                 "UPDATE nodes SET last_job_finished_at=MAX(COALESCE(last_job_finished_at, 0), ?) WHERE id=?",
                 (end, job["node_id"]),
@@ -184,10 +187,16 @@ class Broker:
     def _requeue_node_jobs(self, node_id: int, at: float) -> None:
         for job in self.db.all("SELECT * FROM jobs WHERE status='running' AND node_id=?", (node_id,)):
             self._end_allocation(job["id"], at, "interrupted")
-            self.db.execute(
-                "UPDATE jobs SET status='queued', node_id=NULL, started_at=NULL, requeues=requeues+1 WHERE id=?",
-                (job["id"],),
-            )
+            if self.fallback_on_reclaim:
+                self.db.execute(
+                    "UPDATE jobs SET status='queued', node_id=NULL, started_at=NULL, interruptible=0, requeues=requeues+1 WHERE id=?",
+                    (job["id"],),
+                )
+            else:
+                self.db.execute(
+                    "UPDATE jobs SET status='queued', node_id=NULL, started_at=NULL, requeues=requeues+1 WHERE id=?",
+                    (job["id"],),
+                )
 
     # ------------------------------------------------------------ priority
     def _sort_key(self, job: dict, now: float, team_active: dict[str, int]) -> tuple:

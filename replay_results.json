@@ -1,0 +1,220 @@
+{
+  "on_demand_best_fit": {
+    "policy": "on_demand_best_fit",
+    "seed": 42,
+    "idle_minutes": 5.0,
+    "wall_seconds": 2.715,
+    "total_rows": 494,
+    "replayed_jobs": 492,
+    "skipped_rows": [
+      {
+        "row_index": 86,
+        "submitted_at": "2025-03-04T10:00:00Z",
+        "team": "nlp",
+        "gpus": 3,
+        "reason": "invalid_gpu_count"
+      },
+      {
+        "row_index": 391,
+        "submitted_at": "2025-03-06T11:00:00Z",
+        "team": "nlp",
+        "gpus": 16,
+        "reason": "invalid_gpu_count"
+      }
+    ],
+    "out_of_order_pairs": 15,
+    "duplicate_rows_kept": 13,
+    "outcomes": {
+      "succeeded": 443,
+      "cancelled": 18,
+      "failed": 31
+    },
+    "stuck_jobs": 0,
+    "total_requeues": 0,
+    "nodes_launched": 139,
+    "launch_failures": 2,
+    "interruptions": 0,
+    "total_cost": 2981.49,
+    "active_cost": 2261.41,
+    "overhead_cost": 720.09,
+    "overhead_pct": 24.15,
+    "overall_wait": {
+      "p50_min": 5.62,
+      "p95_min": 123.66,
+      "p99_min": 134.57
+    },
+    "wait_by_team": {
+      "forecast": {
+        "jobs": 64,
+        "p50_min": 0.0,
+        "p95_min": 7.07,
+        "p99_min": 7.85
+      },
+      "nlp": {
+        "jobs": 83,
+        "p50_min": 2.0,
+        "p95_min": 7.86,
+        "p99_min": 11.59
+      },
+      "platform": {
+        "jobs": 25,
+        "p50_min": 0.0,
+        "p95_min": 31.52,
+        "p99_min": 63.0
+      },
+      "speech": {
+        "jobs": 56,
+        "p50_min": 5.71,
+        "p95_min": 23.9,
+        "p99_min": 52.44
+      },
+      "vision": {
+        "jobs": 264,
+        "p50_min": 46.01,
+        "p95_min": 130.23,
+        "p99_min": 137.11
+      }
+    },
+    "cost_by_team": {
+      "forecast": {
+        "gpu_hours": 167.583333,
+        "active_cost": 182.276042,
+        "overhead_cost": 154.076127,
+        "total_cost": 336.352169
+      },
+      "nlp": {
+        "gpu_hours": 370.4,
+        "active_cost": 404.991667,
+        "overhead_cost": 136.86416,
+        "total_cost": 541.855826
+      },
+      "platform": {
+        "gpu_hours": 194.45,
+        "active_cost": 208.447917,
+        "overhead_cost": 112.424609,
+        "total_cost": 320.872525
+      },
+      "speech": {
+        "gpu_hours": 985.6,
+        "active_cost": 1049.183333,
+        "overhead_cost": 114.838788,
+        "total_cost": 1164.022122
+      },
+      "vision": {
+        "gpu_hours": 385.666667,
+        "active_cost": 416.50625,
+        "overhead_cost": 185.170339,
+        "total_cost": 601.676589
+      }
+    }
+  },
+  "hybrid_spot_fallback": {
+    "policy": "hybrid_spot_fallback",
+    "seed": 42,
+    "idle_minutes": 5.0,
+    "wall_seconds": 3.147,
+    "total_rows": 494,
+    "replayed_jobs": 492,
+    "skipped_rows": [
+      {
+        "row_index": 86,
+        "submitted_at": "2025-03-04T10:00:00Z",
+        "team": "nlp",
+        "gpus": 3,
+        "reason": "invalid_gpu_count"
+      },
+      {
+        "row_index": 391,
+        "submitted_at": "2025-03-06T11:00:00Z",
+        "team": "nlp",
+        "gpus": 16,
+        "reason": "invalid_gpu_count"
+      }
+    ],
+    "out_of_order_pairs": 15,
+    "duplicate_rows_kept": 13,
+    "outcomes": {
+      "succeeded": 443,
+      "cancelled": 18,
+      "failed": 31
+    },
+    "stuck_jobs": 0,
+    "total_requeues": 21,
+    "nodes_launched": 150,
+    "launch_failures": 2,
+    "interruptions": 13,
+    "total_cost": 2483.43,
+    "active_cost": 1823.28,
+    "overhead_cost": 660.15,
+    "overhead_pct": 26.58,
+    "overall_wait": {
+      "p50_min": 5.71,
+      "p95_min": 135.68,
+      "p99_min": 147.36
+    },
+    "wait_by_team": {
+      "forecast": {
+        "jobs": 64,
+        "p50_min": 0.0,
+        "p95_min": 14.0,
+        "p99_min": 62.09
+      },
+      "nlp": {
+        "jobs": 83,
+        "p50_min": 4.14,
+        "p95_min": 7.76,
+        "p99_min": 9.62
+      },
+      "platform": {
+        "jobs": 25,
+        "p50_min": 0.0,
+        "p95_min": 32.7,
+        "p99_min": 54.32
+      },
+      "speech": {
+        "jobs": 56,
+        "p50_min": 6.36,
+        "p95_min": 104.93,
+        "p99_min": 313.3
+      },
+      "vision": {
+        "jobs": 264,
+        "p50_min": 51.09,
+        "p95_min": 139.3,
+        "p99_min": 145.52
+      }
+    },
+    "cost_by_team": {
+      "forecast": {
+        "gpu_hours": 172.460902,
+        "active_cost": 153.910126,
+        "overhead_cost": 116.030389,
+        "total_cost": 269.940515
+      },
+      "nlp": {
+        "gpu_hours": 370.4,
+        "active_cost": 350.627604,
+        "overhead_cost": 160.562742,
+        "total_cost": 511.190346
+      },
+      "platform": {
+        "gpu_hours": 194.45,
+        "active_cost": 199.410625,
+        "overhead_cost": 103.335838,
+        "total_cost": 302.746463
+      },
+      "speech": {
+        "gpu_hours": 1094.129815,
+        "active_cost": 812.222233,
+        "overhead_cost": 122.478461,
+        "total_cost": 934.700694
+      },
+      "vision": {
+        "gpu_hours": 394.126486,
+        "active_cost": 307.110878,
+        "overhead_cost": 146.333219,
+        "total_cost": 453.444097
+      }
+    }
+  }
+}
